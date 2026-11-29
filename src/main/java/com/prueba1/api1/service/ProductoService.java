@@ -3,6 +3,9 @@ package com.prueba1.api1.service;
 import java.math.BigDecimal;
 import java.util.List;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -45,31 +48,42 @@ public class ProductoService {
     }
     
 }
-public List<Productos> obtenerPorCategoria(String categoria){  
+ public Productos obtenerPorId(Long id) {
+    if (id == null || id <= 0) {
+        throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El id debe ser mayor a 0");
+    }
+    return productosRepository.findById(id)
+            .orElseThrow(() -> new ResponseStatusException(
+                    HttpStatus.NOT_FOUND, "Producto no encontrado con id " + id));
+}
 
-    if(categoria == null || categoria.isBlank()){
-        throw new RuntimeException("Categoría inválida");
+public List<Productos> obtenerPorCategoria(String categoria) {
+    if (categoria == null || categoria.isBlank()) {
+        throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La categoría es obligatoria");
+    }
+    return productosRepository.findByCategoria(categoria.trim());
+}
+
+public List<Productos> obtenerPorPrecioMenorA(BigDecimal precio) {
+    if (precio == null || precio.compareTo(BigDecimal.ZERO) <= 0) {
+        throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El precio debe ser mayor a 0");
+    }
+    return productosRepository.findByPrecioLessThan(precio);
+}
+
+    public List<Productos> obtenerHamburguesas() {
+        return productosRepository.findByCategoria("HAMBURGUESA");
     }
 
-    return productosRepository.findByCategoria(categoria);
-}
+    public List<Productos> obtenerCombos() {
+        return productosRepository.findByCategoria("COMBO");
+    }
 
+    public List<Productos> obtenerPapasBurritos() {
+        return productosRepository.findByCategoria("PAPA_BURRITO");
+    }
 
-public List<Productos> obtenerHamburguesas(String categoria) {
-    return productosRepository.findByCategoria("Hamburguesas");
-
-}
-
-public List<Productos> obtenerCombos(String categoria) {
-    return productosRepository.findByCategoria("COMBO");
-
-}
-
-public List<Productos> obtenerPapas_Burritos(String categoria) {
-    return productosRepository.findByCategoria("Papa_Burrito");
-
-}
-
-public List<Productos> obtenerBebidas(String categoria) {
-    return productosRepository.findByCategoria("BEBIDA");
+    public List<Productos> obtenerBebidas() {
+        return productosRepository.findByCategoria("BEBIDA");
+    }
 }

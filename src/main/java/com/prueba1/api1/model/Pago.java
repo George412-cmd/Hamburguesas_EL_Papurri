@@ -1,35 +1,32 @@
 package com.prueba1.api1.model;
+
 import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-@Entity // representa un objeto en la base de datos
-@Table(name = "pago") // nombre de la tabla en la base de datos
+@Entity
+@Table(name = "pago")
 public class Pago {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY) // genera automáticamente el id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @Column(nullable = false)
     private LocalDateTime fechaPago;
 
-    @Enumerated(EnumType.STRING) // guarda el enum como String en la base de datos
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private EstadoPago estadoPago;
 
-    @Column(nullable = false)
-    private BigDecimal monto; // cuanto se dio para pagar(total)
+    @Column(nullable = false, precision = 10, scale = 2)
+    private BigDecimal monto;
 
-
-    // Getters y setters (o usa @Getter y @Setter de Lombok)
-
-       public EstadoPago getEstadoPago() {
-        return estadoPago;
-    }
-
-    public void setEstadoPedido(EstadoPago estadoPago) {
-        this.estadoPago = estadoPago;
-    }
+    public Long getId() { return id; }
+    public LocalDateTime getFechaPago() { return fechaPago; }
+    public void setFechaPago(LocalDateTime fechaPago) { this.fechaPago = fechaPago; }
+    public EstadoPago getEstadoPago() { return estadoPago; }
+    public void setEstadoPago(EstadoPago estadoPago) { this.estadoPago = estadoPago; }
+    public BigDecimal getMonto() { return monto; }
+    public void setMonto(BigDecimal monto) { this.monto = monto; }
 }
-

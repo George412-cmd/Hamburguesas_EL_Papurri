@@ -1,29 +1,62 @@
 package com.prueba1.api1.service;
 
+import java.util.List;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+
 import com.prueba1.api1.model.Cocina;
 import com.prueba1.api1.model.Pedido;
 import com.prueba1.api1.repository.CocinaRepository;
-import com.prueba1.api1.repository.PedidoRepository;
-
-import jakarta.transaction.Transactional;
-
-import org.springframework.stereotype.Service;
+import com.prueba1.api1.request.PedidoParaLlevarRequest;
+import com.prueba1.api1.request.PedidoPresencialRequest;
 
 @Service
 public class CocinaService {
-    private final PedidoRepository pedidoRepository;
+
+    private final PedidoService pedidoService;
     private final CocinaRepository cocinaRepository;
 
-    public CocinaService(
-            PedidoRepository pedidoRepository,
-            CocinaRepository cocinaRepository) {
-        this.pedidoRepository = pedidoRepository;
+    public CocinaService(PedidoService pedidoService, CocinaRepository cocinaRepository) {
+        this.pedidoService = pedidoService;
         this.cocinaRepository = cocinaRepository;
     }
+
     @Transactional
-    public Cocina guardarEnCola(Pedido pedido) {
-        Pedido guardado = pedidoRepository.save(pedido);
-        return cocinaRepository.save(new Cocina(guardado));
+    public Cocina guardarParaLlevarEnCola(PedidoParaLlevarRequest req) {
+        Pedido pedido = pedidoService.crearParaLlevar(req);
+        return cocinaRepository.save(new Cocina(pedido));
     }
 
+    @Transactional
+    public Cocina guardarPresencialEnCola(PedidoPresencialRequest req) {
+        Pedido pedido = pedidoService.crearPresencial(req);
+        return cocinaRepository.save(new Cocina(pedido));
+    }
+
+    @Transactional(readOnly = true)
+    public List<Cocina> listarCola() {
+        return cocinaRepository.findAllByOrderByFechaIngresoAsc();
+    }
+
+    @Transactional(readOnly = true)
+    public Cocina obtenerSiguiente() {
+        return cocinaRepository.findAllByOrderByFechaIngresoAsc().stream()
+                .findFirst()
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "No hay pedidos en la cola de cocina"));
+    }
+
+    @Transactional
+    public void sacarDeCola(Long id) {
+        if (id == null || id <= 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El id debe ser mayor a 0");
+        }
+        Cocina cocina = cocinaRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "No existe el registro de cocina con id " + id));
+        cocinaRepository.delete(cocina);
+    }
 }
