@@ -24,8 +24,8 @@ function hacerHistorial() {
 
   for (const pedido of pedidos) {
 
-    // TODO: confirmar que campo trae la fecha de cobro (se asume fechaListo)
-    const fecha = new Date(pedido.fechaListo);
+    // Fecha real de cobro: viene del pago (fechaListo es cuando quedo listo, no cuando se cobro)
+    const fecha = new Date(pedido.pago?.fechaPago ?? pedido.fechaListo ?? pedido.fechaPedido);
 
     html += `
       <tr>

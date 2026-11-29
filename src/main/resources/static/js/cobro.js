@@ -79,7 +79,7 @@ document.querySelector(".pestanas").addEventListener("submit", async function (e
     : Number(document.querySelector("#extraTransferencia").value);
 
   // TODO: confirmar el endpoint y el body exacto que espera el backend para cobrar
-  await fetch("/api/pedidos/" + pedidoId + "/cobrar", {
+  const respuesta = await fetch("/api/pedidos/" + pedidoId + "/cobrar", {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -87,6 +87,12 @@ document.querySelector(".pestanas").addEventListener("submit", async function (e
       precioExtra: extra
     })
   });
+
+  if (!respuesta.ok) {
+    const error = await respuesta.json().catch(() => ({}));
+    alert("No se pudo cobrar el pedido" + (error.message ? ": " + error.message : "."));
+    return;
+  }
 
   console.log("Cobrado el pedido " + pedidoId);
 

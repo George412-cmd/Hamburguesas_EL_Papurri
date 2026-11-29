@@ -27,6 +27,12 @@ document.querySelector(".formulario").addEventListener("submit", async function 
     })
   });
 
+  if (!respuesta.ok) {
+    const error = await respuesta.json().catch(() => ({}));
+    alert("No se pudo crear el pedido" + (error.message ? ": " + error.message : "."));
+    return;
+  }
+
   const pedidoCreado = await respuesta.json();
 
   sessionStorage.removeItem("carrito");

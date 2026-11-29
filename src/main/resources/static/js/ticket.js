@@ -48,8 +48,8 @@ async function cargarTicket() {
 
   document.querySelector(".ticket__nombreCliente").textContent = "Ticket de: " + pedido.nombreCliente;
 
-  // TODO: confirmar el campo real de fecha de cobro (se asume fechaListo)
-  const fecha = new Date(pedido.fechaListo);
+  // Fecha real de cobro: viene del pago (fechaListo es cuando quedo listo, no cuando se cobro)
+  const fecha = new Date(pedido.pago?.fechaPago ?? pedido.fechaListo ?? pedido.fechaPedido);
 
   document.querySelector(".contenidof time").textContent = fechaCorta(fecha);
   document.querySelector(".contenidof time").setAttribute("datetime", fechaISO(fecha));

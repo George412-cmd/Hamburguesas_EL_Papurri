@@ -123,6 +123,10 @@ document.querySelector(".pedidos").addEventListener("click", async function (eve
   const boton = evento.target.closest(".boton--editar");
   if (!boton) return;
 
+  // Sin esto el navegador navega a index.html de inmediato (es un <a href>)
+  // y el DELETE de abajo puede quedar a medias: el pedido viejo no se cancela.
+  evento.preventDefault();
+
   const id     = Number(boton.dataset.id);
   const pedido = pedidos.find(p => p.id === id);
 
@@ -138,6 +142,8 @@ document.querySelector(".pedidos").addEventListener("click", async function (eve
   // Aqui solo se borra (igual que antes se sacaba del array); falta
   // confirmar si eso es lo correcto o si deberia ser un PUT/PATCH.
   await fetch("/api/pedidos/" + id, { method: "DELETE" });
+
+  window.location.href = boton.href;
 });
 
 cargarPedidos();

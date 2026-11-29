@@ -51,10 +51,10 @@ public class PedidoService {
         }
         validarComunes(req.getNombreLugar(), req.getNombreCliente(), req.getExtras(), req.getDetalles());
 
-        if (req.getTelefonoCliente() == null || req.getTelefonoCliente().isBlank()) {
-            throw badRequest("El teléfono es obligatorio en pedidos para llevar");
+        // el teléfono es opcional también en "para llevar"; si lo mandan se valida el formato
+        if (req.getTelefonoCliente() != null && !req.getTelefonoCliente().isBlank()) {
+            validarTelefono(req.getTelefonoCliente());
         }
-        validarTelefono(req.getTelefonoCliente());
 
         if (req.getHoraEntrega() == null) {
             throw badRequest("La hora de entrega es obligatoria en pedidos para llevar");
@@ -183,24 +183,6 @@ public class PedidoService {
     }
 
     @Transactional
-    public Pedido marcarListo(Long id) {
-        Pedido pedido = obtenerPorId(id);
-        validarTransicion(pedido.getEstadoPedido(), EstadoPedido.Listo);
-
-        if (!pedido.isConfirmadoChef()) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "El chef todavía no confirma el pedido");
-        }
-        if (!pedido.isConfirmadoCocinero()) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "El cocinero todavía no confirma el pedido");
-        }
-
-        pedido.setEstadoPedido(EstadoPedido.Listo);
-        pedido.setFechaListo(LocalDateTime.now());
-        sacarDeCola(pedido.getId());
-        return pedidoRepository.save(pedido);
-    }
-
-    @Transactional
     public Pedido marcarEntregado(Long id) {
         Pedido pedido = obtenerPorId(id);
         validarTransicion(pedido.getEstadoPedido(), EstadoPedido.Entregado);
@@ -269,8 +251,8 @@ public class PedidoService {
     }
 
     private void validarTelefono(String telefono) {
-        if (!telefono.trim().matches("\\d{10}")) {
-            throw badRequest("El teléfono debe tener 10 dígitos");
+        if (!telefono.trim().matches("\\d{1,20}")) {
+            throw badRequest("El teléfono debe tener máximo 20 dígitos");
         }
     }
 
