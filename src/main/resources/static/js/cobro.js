@@ -10,7 +10,6 @@ async function cargarPedido() {
   const respuesta = await fetch("/api/pedidos/" + pedidoId);
   const pedido    = await respuesta.json();
 
-  // TODO: confirmar que el backend expone "subtotal" ya calculado
   precio = pedido.subtotal;
 
   recalcular();
@@ -78,7 +77,7 @@ document.querySelector(".pestanas").addEventListener("submit", async function (e
     ? Number(document.querySelector("#extraEfectivo").value)
     : Number(document.querySelector("#extraTransferencia").value);
 
-  // TODO: confirmar el endpoint y el body exacto que espera el backend para cobrar
+
   const respuesta = await fetch("/api/pedidos/" + pedidoId + "/cobrar", {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },

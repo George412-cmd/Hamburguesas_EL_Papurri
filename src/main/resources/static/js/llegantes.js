@@ -100,8 +100,6 @@ document.querySelector(".pedidos").addEventListener("change", async function (ev
   const id     = Number(casilla.dataset.id);
   const pedido = pedidos.find(p => p.id === id);
 
-  // TODO: confirmar los nombres de endpoint con el backend
-  // (PedidoRepository ya tiene confirmarChef/confirmarCocinero escritos)
   const endpoint = casilla.dataset.tipo === "parrilla" ? "confirmar-chef" : "confirmar-cocinero";
   await fetch("/api/pedidos/" + id + "/" + endpoint, { method: "PATCH" });
 
@@ -123,8 +121,6 @@ document.querySelector(".pedidos").addEventListener("click", async function (eve
   const boton = evento.target.closest(".boton--editar");
   if (!boton) return;
 
-  // Sin esto el navegador navega a index.html de inmediato (es un <a href>)
-  // y el DELETE de abajo puede quedar a medias: el pedido viejo no se cancela.
   evento.preventDefault();
 
   const id     = Number(boton.dataset.id);
@@ -138,9 +134,7 @@ document.querySelector(".pedidos").addEventListener("click", async function (eve
     telefono:      pedido.telefonoCliente
   }));
 
-  // TODO: decidir que debe hacer "editar" contra el backend real.
-  // Aqui solo se borra (igual que antes se sacaba del array); falta
-  // confirmar si eso es lo correcto o si deberia ser un PUT/PATCH.
+
   await fetch("/api/pedidos/" + id, { method: "DELETE" });
 
   window.location.href = boton.href;

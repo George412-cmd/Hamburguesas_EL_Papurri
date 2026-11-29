@@ -24,7 +24,7 @@ function hacerHistorial() {
 
   for (const pedido of pedidos) {
 
-    // Fecha real de cobro: viene del pago (fechaListo es cuando quedo listo, no cuando se cobro)
+  
     const fecha = new Date(pedido.pago?.fechaPago ?? pedido.fechaListo ?? pedido.fechaPedido);
 
     html += `
@@ -49,8 +49,6 @@ function hacerHistorial() {
 }
 
 async function cargarHistorial() {
-  // TODO: confirmar si "Entregado" es el estado que corresponde a
-  // "cobrado" en este backend, o si hace falta uno nuevo
   const respuesta = await fetch("/api/pedidos?estado=Entregado");
   pedidos = await respuesta.json();
   hacerHistorial();

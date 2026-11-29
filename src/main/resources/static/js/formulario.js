@@ -16,11 +16,12 @@ document.querySelector(".formulario").addEventListener("submit", async function 
 
   const carrito = JSON.parse(sessionStorage.getItem("carrito")) || [];
 
-  // TODO: confirmar con el backend la forma exacta de "productos" en el body
+ 
   const respuesta = await fetch("/api/pedidos", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
+      numeroPedido: document.querySelector("#numeroPedido").value,
       nombreCliente:   document.querySelector("#nombreCliente").value,
       telefonoCliente: document.querySelector("#telefono").value,
       productos:       carrito

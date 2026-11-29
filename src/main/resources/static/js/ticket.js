@@ -1,21 +1,5 @@
 console.log("ticket.js cargado");
 
-function dosDigitos(n) {
-  return String(n).padStart(2, "0");
-}
-
-function fechaISO(d) {
-  return d.getFullYear() + "-" + dosDigitos(d.getMonth() + 1) + "-" + dosDigitos(d.getDate());
-}
-
-function fechaCorta(d) {
-  return d.getDate() + "/" + (d.getMonth() + 1) + "/" + String(d.getFullYear()).slice(-2);
-}
-
-function horaCorta(d) {
-  return dosDigitos(d.getHours()) + ":" + dosDigitos(d.getMinutes());
-}
-
 function detalleAgrupado(productos) {
 
   const cuenta = {};
@@ -48,7 +32,7 @@ async function cargarTicket() {
 
   document.querySelector(".ticket__nombreCliente").textContent = "Ticket de: " + pedido.nombreCliente;
 
-  // Fecha real de cobro: viene del pago (fechaListo es cuando quedo listo, no cuando se cobro)
+  
   const fecha = new Date(pedido.pago?.fechaPago ?? pedido.fechaListo ?? pedido.fechaPedido);
 
   document.querySelector(".contenidof time").textContent = fechaCorta(fecha);
@@ -62,7 +46,7 @@ async function cargarTicket() {
 
   document.querySelector(".ticket__productos").innerHTML = detalleAgrupado(pedido.productos);
 
-  // TODO: confirmar que el backend expone subtotal/extras ya calculados
+
   document.querySelector(".contenidopt").textContent = "$" + pedido.subtotal;
   document.querySelector(".contenidope").textContent = "$" + pedido.extras;
   document.querySelector(".tp strong").textContent    = "$" + pedido.total;
