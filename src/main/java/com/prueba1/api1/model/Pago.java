@@ -29,4 +29,11 @@ public class Pago {
     public void setEstadoPago(EstadoPago estadoPago) { this.estadoPago = estadoPago; }
     public BigDecimal getMonto() { return monto; }
     public void setMonto(BigDecimal monto) { this.monto = monto; }
+    
+    @Enumerated(EnumType.STRING)
+@Column
+private FormaPago formaPago;
+
+public FormaPago getFormaPago() { return formaPago; }
+public void setFormaPago(FormaPago formaPago) { this.formaPago = formaPago; }
 }

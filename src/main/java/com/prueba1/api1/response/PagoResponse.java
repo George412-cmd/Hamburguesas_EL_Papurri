@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 import com.prueba1.api1.model.EstadoPago;
+import com.prueba1.api1.model.FormaPago;   
 import com.prueba1.api1.model.Pago;
 
 public class PagoResponse {
@@ -12,6 +13,7 @@ public class PagoResponse {
     private LocalDateTime fechaPago;
     private EstadoPago estadoPago;
     private BigDecimal monto;
+    private FormaPago formaPago;           
 
     public static PagoResponse de(Pago p) {
         PagoResponse r = new PagoResponse();
@@ -19,6 +21,7 @@ public class PagoResponse {
         r.setFechaPago(p.getFechaPago());
         r.setEstadoPago(p.getEstadoPago());
         r.setMonto(p.getMonto());
+        r.setFormaPago(p.getFormaPago());  
         return r;
     }
 
@@ -52,5 +55,15 @@ public class PagoResponse {
 
     public void setMonto(BigDecimal monto) {
         this.monto = monto;
+    }
+
+    // NUEVO
+    public FormaPago getFormaPago() {
+        return formaPago;
+    }
+
+    // NUEVO
+    public void setFormaPago(FormaPago formaPago) {
+        this.formaPago = formaPago;
     }
 }

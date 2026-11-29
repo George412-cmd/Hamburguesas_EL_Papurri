@@ -1,6 +1,7 @@
 package com.prueba1.api1.service;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.List;
@@ -144,6 +145,18 @@ public class PedidoService {
         return pedidoRepository.findAllByOrderByFechaPedidoDesc();
     }
 
+    // filtra por estado y rango de fechas (todos opcionales)
+    @Transactional(readOnly = true)
+    public List<Pedido> buscar(EstadoPedido estado, LocalDate desde, LocalDate hasta) {
+        if (desde != null && hasta != null && hasta.isBefore(desde)) {
+            throw badRequest("La fecha 'hasta' no puede ser anterior a 'desde'");
+        }
+        // 'hasta' incluye todo ese día: se consulta hasta el inicio del día siguiente
+        LocalDateTime inicio = (desde == null) ? null : desde.atStartOfDay();
+        LocalDateTime fin = (hasta == null) ? null : hasta.plusDays(1).atStartOfDay();
+        return pedidoRepository.buscar(estado, inicio, fin);
+    }
+
     @Transactional(readOnly = true)
     public List<Pedido> listarPendientesDeChef() {
         return pedidoRepository.findByConfirmadoChefFalse();
@@ -151,24 +164,22 @@ public class PedidoService {
 
     // ---------- cambios de estado ----------
 
+    // NUEVO: alterna la confirmación (el checkbox marca y desmarca)
     @Transactional
     public Pedido confirmarChef(Long id) {
         Pedido pedido = obtenerPorId(id);
-        if (pedido.isConfirmadoChef()) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "El pedido ya fue confirmado por el chef");
-        }
-        pedido.setConfirmadoChef(true);
-        return pedidoRepository.save(pedido);
+        validarEnEspera(pedido);
+        pedido.setConfirmadoChef(!pedido.isConfirmadoChef());
+        return cerrarSiEstaCompleto(pedido);
     }
 
+    // NUEVO
     @Transactional
     public Pedido confirmarCocinero(Long id) {
         Pedido pedido = obtenerPorId(id);
-        if (pedido.isConfirmadoCocinero()) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "El pedido ya fue confirmado por el cocinero");
-        }
-        pedido.setConfirmadoCocinero(true);
-        return pedidoRepository.save(pedido);
+        validarEnEspera(pedido);
+        pedido.setConfirmadoCocinero(!pedido.isConfirmadoCocinero());
+        return cerrarSiEstaCompleto(pedido);
     }
 
     @Transactional
@@ -208,6 +219,24 @@ public class PedidoService {
     }
 
     // ---------- validaciones privadas ----------
+
+    // NUEVO
+    private void validarEnEspera(Pedido pedido) {
+        if (pedido.getEstadoPedido() != EstadoPedido.EnEspera) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Solo se puede cambiar la confirmación de un pedido en espera");
+        }
+    }
+
+    // NUEVO: cuando chef y cocinero ya confirmaron, el pedido pasa solo a Listo y sale de la cola
+    private Pedido cerrarSiEstaCompleto(Pedido pedido) {
+        if (pedido.isConfirmadoChef() && pedido.isConfirmadoCocinero()) {
+            pedido.setEstadoPedido(EstadoPedido.Listo);
+            pedido.setFechaListo(LocalDateTime.now());
+            sacarDeCola(pedido.getId());
+        }
+        return pedidoRepository.save(pedido);
+    }
 
     private void validarComunes(String nombreLugar, String nombreCliente,
                                 BigDecimal extras, List<DetallePedidoRequest> detalles) {
