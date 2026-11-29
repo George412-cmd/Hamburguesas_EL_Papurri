@@ -3,6 +3,7 @@ package com.prueba1.api1.request;
 import java.math.BigDecimal;
 
 public class DetallePedidoRequest {
+
     private long productoId;
     private Integer cantidad;
     private BigDecimal precioUnitario;
@@ -10,8 +11,8 @@ public class DetallePedidoRequest {
     public long getProductoId() {
         return productoId;
     }
-    
-public void setProductoId(long productoId) {
+
+    public void setProductoId(long productoId) {
         this.productoId = productoId;
     }
 
@@ -30,5 +31,4 @@ public void setProductoId(long productoId) {
     public void setPrecioUnitario(BigDecimal precioUnitario) {
         this.precioUnitario = precioUnitario;
     }
-
 }

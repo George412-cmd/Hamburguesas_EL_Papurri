@@ -2,19 +2,34 @@ package com.prueba1.api1.response;
 
 import java.math.BigDecimal;
 
+import com.prueba1.api1.model.DetallePedido;
+
 public class DetallePedidoResponse {
-    private long Id;
+
+    private long id;
     private Integer cantidad;
     private BigDecimal precioUnitario;
     private BigDecimal subtotal;
     private long productoId;
+    private String productoNombre;
+
+    public static DetallePedidoResponse de(DetallePedido d) {
+        DetallePedidoResponse r = new DetallePedidoResponse();
+        r.setId(d.getId());
+        r.setCantidad(d.getCantidad());
+        r.setPrecioUnitario(d.getPrecioUnitario());
+        r.setSubtotal(d.getSubtotal());
+        r.setProductoId(d.getProducto().getId());
+        r.setProductoNombre(d.getProducto().getNombre());
+        return r;
+    }
 
     public long getId() {
-        return Id;
+        return id;
     }
 
     public void setId(long id) {
-        this.Id = id;
+        this.id = id;
     }
 
     public Integer getCantidad() {
@@ -47,5 +62,13 @@ public class DetallePedidoResponse {
 
     public void setProductoId(long productoId) {
         this.productoId = productoId;
+    }
+
+    public String getProductoNombre() {
+        return productoNombre;
+    }
+
+    public void setProductoNombre(String productoNombre) {
+        this.productoNombre = productoNombre;
     }
 }
