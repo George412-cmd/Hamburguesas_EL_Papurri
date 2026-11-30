@@ -38,7 +38,5 @@ document.querySelector(".formulario").addEventListener("submit", async function 
 
   console.log("Pedido creado:", pedidoCreado);
 
-  alert("Pedido creado. Tu número de pedido es #" + pedidoCreado.id);
-
   window.location.href = "llegantes.html";
 });
