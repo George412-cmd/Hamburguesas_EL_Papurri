@@ -20,8 +20,10 @@ function detalleDe(productos) {
 function hacerPedidos() {
 
   let html = "";
+  
+  pedidos.forEach(function (pedido, indice) {
 
-  for (const pedido of pedidos) {
+    const posicion = pedidos.length - indice;
 
     const marcaParrilla = pedido.confirmadoChef     ? "checked" : "";
     const marcaCocina   = pedido.confirmadoCocinero ? "checked" : "";
@@ -30,7 +32,7 @@ function hacerPedidos() {
       <li>
         <article class="pedido">
           <div class="pedido__orden">
-            <h2 class="pedido__codigo">${pedido.id}</h2>
+            <h2 class="pedido__codigo">${posicion}</h2>
             <p class="pedido__detalle">${detalleDe(pedido.productos)}</p>
           </div>
 
@@ -61,7 +63,7 @@ function hacerPedidos() {
         </article>
       </li>
     `;
-  }
+  });
 
   if (pedidos.length === 0) {
     html = `<li class="pedidos__vacio">No hay pedidos en la cola.</li>`;
