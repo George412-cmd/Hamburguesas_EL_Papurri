@@ -1,5 +1,21 @@
 console.log("ticket.js cargado");
 
+function dosDigitos(n) {
+  return String(n).padStart(2, "0");
+}
+
+function fechaISO(d) {
+  return d.getFullYear() + "-" + dosDigitos(d.getMonth() + 1) + "-" + dosDigitos(d.getDate());
+}
+
+function fechaCorta(d) {
+  return d.getDate() + "/" + (d.getMonth() + 1) + "/" + String(d.getFullYear()).slice(-2);
+}
+
+function horaCorta(d) {
+  return dosDigitos(d.getHours()) + ":" + dosDigitos(d.getMinutes());
+}
+
 function detalleAgrupado(productos) {
 
   const cuenta = {};

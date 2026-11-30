@@ -2,8 +2,9 @@ services:
   db:
     image: mysql:8.0
     environment:
-      MYSQL_ALLOW_EMPTY_PASSWORD: "yes"  
+      MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
       MYSQL_DATABASE: hamburgueseria_papurri_db
+      TZ: America/Mexico_City
     ports:
       - "3306:3306"
     volumes:
@@ -23,8 +24,9 @@ services:
       SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/hamburgueseria_papurri_db?createDatabaseIfNotExist=true
       SPRING_DATASOURCE_USERNAME: root
       SPRING_DATASOURCE_PASSWORD: ""
+      TZ: America/Mexico_City
     ports:
-      - "8090:8080"  
+      - "8090:8080"   
 
 volumes:
   db_data:
