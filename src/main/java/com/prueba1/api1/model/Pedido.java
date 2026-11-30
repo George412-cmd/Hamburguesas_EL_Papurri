@@ -6,8 +6,10 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 
+
 @Entity
 @Table(name = "pedidos")
+@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
 public class Pedido {
 
     // id autogenerado por la base de datos
@@ -20,7 +22,7 @@ public class Pedido {
     private String nombreLugar;
 
     // telefono del cliente
-    @Column(nullable = false)
+    @Column(nullable = true)
     private String telefonoCliente;
 
     // nombre del cliente
@@ -56,9 +58,14 @@ public class Pedido {
     @Column(nullable = false)
     private boolean confirmadoCocinero = false;
 
+   
     // hora en que el pedido paso a listo (null mientras no este listo)
+     @Column(nullable = true)
     private LocalDateTime fechaListo; //********************************************************* */
 
+        
+        public LocalDateTime getFechaListo() {return fechaListo;}
+        public void setFechaListo(LocalDateTime fechaListo) {this.fechaListo = fechaListo;}
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
@@ -75,7 +82,8 @@ public class Pedido {
     public LocalDateTime getFechaPedido() { return fechaPedido; }
     public void setFechaPedido(LocalDateTime fechaPedido) { this.fechaPedido = fechaPedido; }
 
-    public EstadoPedido getEstadoPedido() { return estadoPedido; }
+   public EstadoPedido getEstadoPedido() { return estadoPedido; }
+public void setEstadoPedido(EstadoPedido estadoPedido) { this.estadoPedido = estadoPedido; }
 
     public BigDecimal getSubtotal() { return subtotal; }
     public void setSubtotal(BigDecimal subtotal) { this.subtotal = subtotal; }
@@ -91,10 +99,6 @@ public class Pedido {
 
     public boolean isConfirmadoCocinero() { return confirmadoCocinero; }
     public void setConfirmadoCocinero(boolean confirmadoCocinero) { this.confirmadoCocinero = confirmadoCocinero; }
-
-    public void setEstadoPedido(EstadoPedido estadoPedido) {
-        this.estadoPedido = estadoPedido;
-    }
 
     //Relación a Pago
     @OneToOne //Solo un pedido puede tener un pago
