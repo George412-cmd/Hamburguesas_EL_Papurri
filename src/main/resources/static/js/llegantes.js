@@ -21,7 +21,11 @@ function hacerPedidos() {
 
   let html = "";
 
-  for (const pedido of pedidos) {
+  const enOrdenDeLlegada = [...pedidos].reverse();
+
+  enOrdenDeLlegada.forEach(function (pedido, indice) {
+
+    const posicion = indice + 1;
 
     const marcaParrilla = pedido.confirmadoChef     ? "checked" : "";
     const marcaCocina   = pedido.confirmadoCocinero ? "checked" : "";
@@ -30,7 +34,7 @@ function hacerPedidos() {
       <li>
         <article class="pedido">
           <div class="pedido__orden">
-            <h2 class="pedido__codigo">${pedido.id}</h2>
+            <h2 class="pedido__codigo">${posicion}</h2>
             <p class="pedido__detalle">${detalleDe(pedido.productos)}</p>
           </div>
 
@@ -61,7 +65,7 @@ function hacerPedidos() {
         </article>
       </li>
     `;
-  }
+  });
 
   if (pedidos.length === 0) {
     html = `<li class="pedidos__vacio">No hay pedidos en la cola.</li>`;
@@ -100,8 +104,6 @@ document.querySelector(".pedidos").addEventListener("change", async function (ev
   const id     = Number(casilla.dataset.id);
   const pedido = pedidos.find(p => p.id === id);
 
-  // TODO: confirmar los nombres de endpoint con el backend
-  // (PedidoRepository ya tiene confirmarChef/confirmarCocinero escritos)
   const endpoint = casilla.dataset.tipo === "parrilla" ? "confirmar-chef" : "confirmar-cocinero";
   await fetch("/api/pedidos/" + id + "/" + endpoint, { method: "PATCH" });
 
@@ -123,21 +125,22 @@ document.querySelector(".pedidos").addEventListener("click", async function (eve
   const boton = evento.target.closest(".boton--editar");
   if (!boton) return;
 
+  evento.preventDefault();
+
   const id     = Number(boton.dataset.id);
   const pedido = pedidos.find(p => p.id === id);
 
   sessionStorage.setItem("carrito", JSON.stringify(pedido.productos));
 
   sessionStorage.setItem("pedidoEditando", JSON.stringify({
-    numeroPedido:  pedido.id,
     nombreCliente: pedido.nombreCliente,
     telefono:      pedido.telefonoCliente
   }));
 
-  // TODO: decidir que debe hacer "editar" contra el backend real.
-  // Aqui solo se borra (igual que antes se sacaba del array); falta
-  // confirmar si eso es lo correcto o si deberia ser un PUT/PATCH.
+
   await fetch("/api/pedidos/" + id, { method: "DELETE" });
+
+  window.location.href = boton.href;
 });
 
 cargarPedidos();

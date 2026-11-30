@@ -3,7 +3,6 @@ console.log("formulario.js cargado");
 const editando = JSON.parse(sessionStorage.getItem("pedidoEditando"));
 
 if (editando) {
-  document.querySelector("#numeroPedido").value  = editando.numeroPedido;
   document.querySelector("#nombreCliente").value = editando.nombreCliente;
   document.querySelector("#telefono").value      = editando.telefono;
 
@@ -16,7 +15,7 @@ document.querySelector(".formulario").addEventListener("submit", async function 
 
   const carrito = JSON.parse(sessionStorage.getItem("carrito")) || [];
 
-  // TODO: confirmar con el backend la forma exacta de "productos" en el body
+ 
   const respuesta = await fetch("/api/pedidos", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -26,6 +25,12 @@ document.querySelector(".formulario").addEventListener("submit", async function 
       productos:       carrito
     })
   });
+
+  if (!respuesta.ok) {
+    const error = await respuesta.json().catch(() => ({}));
+    alert("No se pudo crear el pedido" + (error.message ? ": " + error.message : "."));
+    return;
+  }
 
   const pedidoCreado = await respuesta.json();
 

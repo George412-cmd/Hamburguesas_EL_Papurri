@@ -28,7 +28,7 @@ const papas = [
 ];
 
 const aguas = [
-  { nombre: "Limón &frac12; L",   nombreCompleto: "Agua de limón 1/2 L",   precio: 20, imagen: "img/agua-limon.jpg",   alt: "Agua de limón" },
+  { nombre: "Limón &frac12; L",   nombreCompleto: "Agua de limón 1/2 L",   precio: 20, imagen: "img/agua-limon-medio.jpg",   alt: "Agua de limón" },
   { nombre: "Limón 1 L",          nombreCompleto: "Agua de limón 1 L",     precio: 40, imagen: "img/agua-limon.jpg",   alt: "Agua de limón" },
   { nombre: "Jamaica &frac12; L", nombreCompleto: "Agua de jamaica 1/2 L", precio: 25, imagen: "img/agua-jamaica.jpg", alt: "Agua de jamaica" },
   { nombre: "Jamaica 1 L",        nombreCompleto: "Agua de jamaica 1 L",   precio: 40, imagen: "img/agua-jamaica.jpg", alt: "Agua de jamaica" }

@@ -84,12 +84,6 @@ public class PedidoController {
         return ResponseEntity.ok(PedidoResponse.de(pedidoService.confirmarCocinero(id)));
     }
 
-    // Pasa a Listo (requiere confirmación de chef y cocinero) y lo saca de la cola
-    @PutMapping("/{id}/listo")
-    public ResponseEntity<PedidoResponse> marcarListo(@PathVariable Long id) {
-        return ResponseEntity.ok(PedidoResponse.de(pedidoService.marcarListo(id)));
-    }
-
     @PutMapping("/{id}/entregado")
     public ResponseEntity<PedidoResponse> marcarEntregado(@PathVariable Long id) {
         return ResponseEntity.ok(PedidoResponse.de(pedidoService.marcarEntregado(id)));
@@ -108,7 +102,9 @@ public class PedidoController {
         return ResponseEntity.ok(PedidoResponse.de(pagoService.cobrar(id, request)));
     }
 
-    // "Eliminar" y "Editar" del front: se cancela (conserva el historial) y sale de la cola
+    // "Eliminar" y "Editar" del front: se cancela (queda en la BD como soft-delete,
+    // no se borra fisicamente) y sale de la cola. No hay pantalla que liste los
+    // cancelados: no aparecen en llegantes/listos/historial, solo quedan guardados.
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> eliminar(@PathVariable Long id) {
         pedidoService.cancelar(id);

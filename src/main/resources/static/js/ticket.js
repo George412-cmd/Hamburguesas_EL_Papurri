@@ -48,8 +48,8 @@ async function cargarTicket() {
 
   document.querySelector(".ticket__nombreCliente").textContent = "Ticket de: " + pedido.nombreCliente;
 
-  // TODO: confirmar el campo real de fecha de cobro (se asume fechaListo)
-  const fecha = new Date(pedido.fechaListo);
+  
+  const fecha = new Date(pedido.pago?.fechaPago ?? pedido.fechaListo ?? pedido.fechaPedido);
 
   document.querySelector(".contenidof time").textContent = fechaCorta(fecha);
   document.querySelector(".contenidof time").setAttribute("datetime", fechaISO(fecha));
@@ -62,7 +62,7 @@ async function cargarTicket() {
 
   document.querySelector(".ticket__productos").innerHTML = detalleAgrupado(pedido.productos);
 
-  // TODO: confirmar que el backend expone subtotal/extras ya calculados
+
   document.querySelector(".contenidopt").textContent = "$" + pedido.subtotal;
   document.querySelector(".contenidope").textContent = "$" + pedido.extras;
   document.querySelector(".tp strong").textContent    = "$" + pedido.total;

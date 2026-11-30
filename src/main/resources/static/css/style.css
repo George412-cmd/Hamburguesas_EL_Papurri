@@ -138,6 +138,7 @@ body {
   padding: 0;
   cursor: pointer;
   overflow: hidden;
+  width: 160px;
 }
 
   .producto:hover{

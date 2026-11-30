@@ -27,67 +27,6 @@ public class PagoService {
         this.pedidoRepository = pedidoRepository;
     }
 
-    @Transactional
-    public Pago registrarPago(Long pedidoId, BigDecimal monto) {
-        if (pedidoId == null || pedidoId <= 0) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El id del pedido debe ser mayor a 0");
-        }
-        if (monto == null || monto.compareTo(BigDecimal.ZERO) <= 0) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El monto debe ser mayor a 0");
-        }
-
-        Pedido pedido = pedidoRepository.findById(pedidoId)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "Pedido no encontrado con id " + pedidoId));
-
-        if (pedido.getEstadoPedido() == EstadoPedido.Cancelado) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "No se puede pagar un pedido cancelado");
-        }
-        if (pedido.getPago() != null) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "El pedido ya tiene un pago registrado");
-        }
-        if (monto.compareTo(pedido.getTotal()) != 0) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                    "El monto (" + monto + ") no coincide con el total del pedido (" + pedido.getTotal() + ")");
-        }
-
-        Pago pago = new Pago();
-        pago.setFechaPago(LocalDateTime.now());
-        pago.setEstadoPago(EstadoPago.Pendiente);
-        pago.setMonto(monto);
-        pago = pagoRepository.save(pago);
-
-        pedido.setPago(pago);
-        pedidoRepository.save(pedido);
-        return pago;
-    }
-
-    @Transactional
-    public Pago confirmarPago(Long pedidoId) {
-        if (pedidoId == null || pedidoId <= 0) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El id del pedido debe ser mayor a 0");
-        }
-        Pedido pedido = pedidoRepository.findById(pedidoId)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "Pedido no encontrado con id " + pedidoId));
-
-        if (pedido.getEstadoPedido() == EstadoPedido.Cancelado) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT,
-                    "No se puede confirmar el pago de un pedido cancelado");
-        }
-
-        Pago pago = pedido.getPago();
-        if (pago == null) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "El pedido no tiene pago registrado");
-        }
-        if (pago.getEstadoPago() == EstadoPago.Confirmado) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "El pago ya está confirmado");
-        }
-
-        pago.setEstadoPago(EstadoPago.Confirmado);
-        return pagoRepository.save(pago);
-    }
-
     // Cobro desde la pantalla web: guarda extra y forma de pago, y deja el pago Confirmado
     @Transactional
     public Pedido cobrar(Long pedidoId, CobroRequest req) {
@@ -113,6 +52,10 @@ public class PagoService {
         Pago pago = pedido.getPago();
         if (pago != null && pago.getEstadoPago() == EstadoPago.Confirmado) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "El pedido ya fue cobrado");
+        }
+        if (pedido.getEstadoPedido() != EstadoPedido.Listo) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Solo se puede cobrar un pedido que ya está Listo");
         }
 
         // el extra de la pantalla de cobro reemplaza al extra de la creación
