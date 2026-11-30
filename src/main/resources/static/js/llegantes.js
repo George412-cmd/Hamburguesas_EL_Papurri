@@ -20,10 +20,12 @@ function detalleDe(productos) {
 function hacerPedidos() {
 
   let html = "";
-  
-  pedidos.forEach(function (pedido, indice) {
 
-    const posicion = pedidos.length - indice;
+  const enOrdenDeLlegada = [...pedidos].reverse();
+
+  enOrdenDeLlegada.forEach(function (pedido, indice) {
+
+    const posicion = indice + 1;
 
     const marcaParrilla = pedido.confirmadoChef     ? "checked" : "";
     const marcaCocina   = pedido.confirmadoCocinero ? "checked" : "";
