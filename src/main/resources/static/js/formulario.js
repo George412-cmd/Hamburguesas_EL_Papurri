@@ -3,7 +3,6 @@ console.log("formulario.js cargado");
 const editando = JSON.parse(sessionStorage.getItem("pedidoEditando"));
 
 if (editando) {
-  document.querySelector("#numeroPedido").value  = editando.numeroPedido;
   document.querySelector("#nombreCliente").value = editando.nombreCliente;
   document.querySelector("#telefono").value      = editando.telefono;
 
@@ -21,7 +20,6 @@ document.querySelector(".formulario").addEventListener("submit", async function 
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
-      numeroPedido: document.querySelector("#numeroPedido").value,
       nombreCliente:   document.querySelector("#nombreCliente").value,
       telefonoCliente: document.querySelector("#telefono").value,
       productos:       carrito
@@ -39,6 +37,8 @@ document.querySelector(".formulario").addEventListener("submit", async function 
   sessionStorage.removeItem("carrito");
 
   console.log("Pedido creado:", pedidoCreado);
+
+  alert("Pedido creado. Tu número de pedido es #" + pedidoCreado.id);
 
   window.location.href = "llegantes.html";
 });

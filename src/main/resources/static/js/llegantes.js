@@ -129,7 +129,6 @@ document.querySelector(".pedidos").addEventListener("click", async function (eve
   sessionStorage.setItem("carrito", JSON.stringify(pedido.productos));
 
   sessionStorage.setItem("pedidoEditando", JSON.stringify({
-    numeroPedido:  pedido.id,
     nombreCliente: pedido.nombreCliente,
     telefono:      pedido.telefonoCliente
   }));
