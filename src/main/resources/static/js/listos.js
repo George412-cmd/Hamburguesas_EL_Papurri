@@ -47,8 +47,7 @@ function hacerListos() {
 }
 
 async function cargarListos() {
-  // TODO: confirmar si "Listo" ya excluye los cobrados o si hace
-  // falta otro filtro aparte una vez que exista el estado de pago
+  
   const respuesta = await fetch("/api/pedidos?estado=Listo");
   pedidos = await respuesta.json();
   hacerListos();
