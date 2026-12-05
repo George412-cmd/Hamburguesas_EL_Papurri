@@ -8,4 +8,5 @@ import org.springframework.stereotype.Repository;
 @Repository 
 public interface CocinaRepository extends JpaRepository<Cocina, Long> {
     List<Cocina> findAllByOrderByFechaIngresoAsc();
+    
 }

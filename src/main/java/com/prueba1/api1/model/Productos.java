@@ -19,6 +19,10 @@ public class Productos {
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal precio;
 
+    @Column(nullable = false)
+    private String categoria;
+
+
     @OneToMany(mappedBy = "producto", cascade = CascadeType.ALL)
     private List<DetallePedido> detalles = new ArrayList<>();
 
@@ -49,6 +53,12 @@ public class Productos {
     }
     public void setPrecio(BigDecimal precio) {
         this.precio = precio;
+    }
+    public String getCategoria() {
+        return categoria;
+    }
+    public void setCategoria(String categoria) {
+        this.categoria = categoria;
     }
     
 }

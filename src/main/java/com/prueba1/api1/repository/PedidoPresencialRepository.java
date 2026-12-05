@@ -11,17 +11,14 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface PedidoPresencialRepository extends JpaRepository<PedidoPresencial, Long> {
-PedidoPresencial findByIdentificadorFisico(String identificadorFisico);
-List<PedidoPresencial> findByEstado(String estado);
-
-List<PedidoPresencial> findByTotalGreaterThan(BigDecimal total);
-
-List<PedidoPresencial> findByFechaBetween(
+    PedidoPresencial findByIdentificadorFisico(String identificadorFisico);
+    List<PedidoPresencial> findByEstado(String estado);
+    List<PedidoPresencial> findByTotalGreaterThan(BigDecimal total);
+    List<PedidoPresencial> findByFechaBetween(
     LocalDateTime inicio,
     LocalDateTime fin
 );
-List<PedidoPresencial> findByPagoIsNotNull();
-
-List<PedidoPresencial> findByPagoIsNull();
-List<PedidoPresencial> findByIdentificadorFisicoContaining(String texto);
+    List<PedidoPresencial> findByPagoIsNotNull();
+    List<PedidoPresencial> findByPagoIsNull();
+    List<PedidoPresencial> findByIdentificadorFisicoContaining(String texto);
 }
