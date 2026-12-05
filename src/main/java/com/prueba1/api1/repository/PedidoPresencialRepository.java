@@ -20,8 +20,7 @@ List<PedidoPresencial> findByFechaPedidoBetween(
     LocalDateTime inicio,
     LocalDateTime fin
 );
-List<PedidoPresencial> findByPagoIsNotNull();
-
-List<PedidoPresencial> findByPagoIsNull();
-List<PedidoPresencial> findByIdentificadorFisicoContaining(String texto);
+    List<PedidoPresencial> findByPagoIsNotNull();
+    List<PedidoPresencial> findByPagoIsNull();
+    List<PedidoPresencial> findByIdentificadorFisicoContaining(String texto);
 }
