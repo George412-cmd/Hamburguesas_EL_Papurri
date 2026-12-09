@@ -1,42 +1,56 @@
 console.log("formulario.js cargado");
 
+const formulario = document.querySelector(".formulario");
+
+// null = pedido nuevo | objeto = editando un pedido existente
 const editando = JSON.parse(sessionStorage.getItem("pedidoEditando"));
 
 if (editando) {
-  document.querySelector("#nombreCliente").value = editando.nombreCliente;
-  document.querySelector("#telefono").value      = editando.telefono;
+    document.querySelector("#nombreCliente").value = editando.nombreCliente || "";
+    document.querySelector("#telefono").value = editando.telefono || "";
 
-  sessionStorage.removeItem("pedidoEditando");
+    // el botón avisa que se están guardando cambios, no creando un pedido
+    const botonGuardar = formulario.querySelector('button[type="submit"], input[type="submit"]');
+    if (botonGuardar) {
+        if (botonGuardar.tagName === "INPUT") botonGuardar.value = "Guardar cambios";
+        else botonGuardar.textContent = "Guardar cambios";
+    }
 }
 
-document.querySelector(".formulario").addEventListener("submit", async function (evento) {
+formulario.addEventListener("submit", async function(evento) {
 
-  evento.preventDefault();
+    evento.preventDefault();
 
-  const carrito = JSON.parse(sessionStorage.getItem("carrito")) || [];
+    const carrito = JSON.parse(sessionStorage.getItem("carrito")) || [];
 
- 
-  const respuesta = await fetch("/api/pedidos", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      nombreCliente:   document.querySelector("#nombreCliente").value,
-      telefonoCliente: document.querySelector("#telefono").value,
-      productos:       carrito
-    })
-  });
+    const esEdicion = editando !== null;
+    const url = esEdicion ? "/api/pedidos/" + editando.id : "/api/pedidos";
+    const metodo = esEdicion ? "PUT" : "POST";
 
-  if (!respuesta.ok) {
-    const error = await respuesta.json().catch(() => ({}));
-    alert("No se pudo crear el pedido" + (error.message ? ": " + error.message : "."));
-    return;
-  }
+    const respuesta = await fetch(url, {
+        method: metodo,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            nombreCliente: document.querySelector("#nombreCliente").value,
+            telefonoCliente: document.querySelector("#telefono").value,
+            productos: carrito
+        })
+    });
 
-  const pedidoCreado = await respuesta.json();
+    if (!respuesta.ok) {
+        const error = await respuesta.json().catch(() => ({}));
+        const accion = esEdicion ? "guardar los cambios" : "crear el pedido";
+        alert("No se pudo " + accion + (error.message ? ": " + error.message : "."));
+        return;
+    }
 
-  sessionStorage.removeItem("carrito");
+    const pedidoGuardado = await respuesta.json();
 
-  console.log("Pedido creado:", pedidoCreado);
+    // solo se limpia cuando el guardado salió bien
+    sessionStorage.removeItem("carrito");
+    sessionStorage.removeItem("pedidoEditando");
 
-  window.location.href = "llegantes.html";
+    console.log(esEdicion ? "Pedido modificado:" : "Pedido creado:", pedidoGuardado);
+
+    window.location.href = "llegantes.html";
 });

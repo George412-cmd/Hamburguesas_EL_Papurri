@@ -9,7 +9,7 @@ import com.prueba1.api1.model.Cocina;
 import com.prueba1.api1.model.DetallePedido;
 import com.prueba1.api1.model.Pedido;
 import com.prueba1.api1.model.PedidoParaLlevar;
-import com.prueba1.api1.model.PedidoPresencial;
+
 
 public class CocinaResponse {
 
@@ -37,11 +37,8 @@ public class CocinaResponse {
         r.setNombreCliente(pedido.getNombreCliente());
 
         if (pedido instanceof PedidoParaLlevar llevar) {
-            r.setTipo("PARA_LLEVAR");
+            r.setTipo("Pedido");
             r.setHoraEntrega(llevar.getHoraEntrega());
-        } else if (pedido instanceof PedidoPresencial presencial) {
-            r.setTipo("PRESENCIAL");
-            r.setIdentificadorFisico(presencial.getIdentificadorFisico());
         }
 
         r.setDetalles(pedido.getDetalles().stream()

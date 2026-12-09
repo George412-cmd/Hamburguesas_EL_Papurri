@@ -3,6 +3,7 @@ package com.prueba1.api1.model;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
 @Entity // representa un objeto en la base de datos
 @Table(name = "detalle_pedido") // nombre de la tabla en la base de datos
@@ -21,6 +22,13 @@ public class DetallePedido {
     @Column(nullable = false)
     private BigDecimal subtotal; // subtotal sin extras
 
+    // true = renglón vigente, false = cancelado al modificar el pedido
+    @Column(nullable = false)
+    private boolean activo = true;
+
+    // cuándo se canceló el renglón (null mientras esté activo)
+    @Column(nullable = true)
+    private LocalDateTime fechaCancelacion;
 
     //Relación a Pedido y lista productos
     @ManyToOne(fetch = FetchType.LAZY)
@@ -39,6 +47,12 @@ public class DetallePedido {
         this.subtotal = subtotal;
         this.pedido = pedido;
         this.producto = producto;
+    }
+
+    // marca el renglón como cancelado sin borrarlo
+    public void cancelar() {
+        this.activo = false;
+        this.fechaCancelacion = LocalDateTime.now();
     }
 
     public Long getId() {
@@ -73,6 +87,14 @@ public class DetallePedido {
         this.subtotal = subtotal;
     }
 
+    public boolean isActivo() {
+        return activo;
+    }
+
+    public LocalDateTime getFechaCancelacion() {
+        return fechaCancelacion;
+    }
+
     @JsonIgnore
     public Pedido getPedido() {
         return pedido;
@@ -90,4 +112,3 @@ public class DetallePedido {
         this.producto = producto;
     }
 }
-

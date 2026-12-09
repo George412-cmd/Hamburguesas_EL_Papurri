@@ -1,11 +1,11 @@
 package com.prueba1.api1.model;
 
-import java.util.List;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
-
+import java.util.List;
 
 @Entity
 @Table(name = "pedidos")
@@ -58,14 +58,21 @@ public class Pedido {
     @Column(nullable = false)
     private boolean confirmadoCocinero = false;
 
-   
     // hora en que el pedido paso a listo (null mientras no este listo)
-     @Column(nullable = true)
-    private LocalDateTime fechaListo; //********************************************************* */
+    @Column(nullable = true)
+    private LocalDateTime fechaListo;
 
-        
-        public LocalDateTime getFechaListo() {return fechaListo;}
-        public void setFechaListo(LocalDateTime fechaListo) {this.fechaListo = fechaListo;}
+    //Relación a Pago
+    @OneToOne //Solo un pedido puede tener un pago
+    @JoinColumn(name = "pago_id") // nombre de la columna en la tabla Pedido que hace referencia a Pago
+    private Pago pago;
+
+    //Relación a Detalle Pedido para poner la lista
+    @OneToMany(mappedBy = "pedido", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<DetallePedido> detalles = new ArrayList<>();
+
+    public LocalDateTime getFechaListo() { return fechaListo; }
+    public void setFechaListo(LocalDateTime fechaListo) { this.fechaListo = fechaListo; }
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
@@ -82,8 +89,8 @@ public class Pedido {
     public LocalDateTime getFechaPedido() { return fechaPedido; }
     public void setFechaPedido(LocalDateTime fechaPedido) { this.fechaPedido = fechaPedido; }
 
-   public EstadoPedido getEstadoPedido() { return estadoPedido; }
-public void setEstadoPedido(EstadoPedido estadoPedido) { this.estadoPedido = estadoPedido; }
+    public EstadoPedido getEstadoPedido() { return estadoPedido; }
+    public void setEstadoPedido(EstadoPedido estadoPedido) { this.estadoPedido = estadoPedido; }
 
     public BigDecimal getSubtotal() { return subtotal; }
     public void setSubtotal(BigDecimal subtotal) { this.subtotal = subtotal; }
@@ -100,16 +107,6 @@ public void setEstadoPedido(EstadoPedido estadoPedido) { this.estadoPedido = est
     public boolean isConfirmadoCocinero() { return confirmadoCocinero; }
     public void setConfirmadoCocinero(boolean confirmadoCocinero) { this.confirmadoCocinero = confirmadoCocinero; }
 
-    //Relación a Pago
-    @OneToOne //Solo un pedido puede tener un pago
-    @JoinColumn(name = "pago_id") // nombre de la columna en la tabla Pedido que hace referencia a Pago
-    private Pago pago;
-
-    //Relación a Detalle Pedido para poner la lista
-
-    @OneToMany(mappedBy = "pedido", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<DetallePedido> detalles = new ArrayList<>();
-
     // Getters y setters para las relaciones
     public Pago getPago() {
         return pago;
@@ -119,12 +116,17 @@ public void setEstadoPedido(EstadoPedido estadoPedido) { this.estadoPedido = est
         this.pago = pago;
     }
 
-
     public List<DetallePedido> getDetalles() {
         return detalles;
     }
 
     public void setDetalles(List<DetallePedido> detalles) {
         this.detalles = detalles;
+    }
+
+    // solo los renglones vigentes (los cancelados al modificar no cuentan)
+    @JsonIgnore
+    public List<DetallePedido> getDetallesActivos() {
+        return detalles.stream().filter(DetallePedido::isActivo).toList();
     }
 }

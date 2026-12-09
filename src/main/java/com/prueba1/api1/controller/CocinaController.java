@@ -32,14 +32,7 @@ public class CocinaController {
                 .body(CocinaResponse.de(cocina, posicionEnCola()));
     }
 
-    // Crea un pedido presencial y lo mete a la cola
-    @PostMapping("/presencial")
-    public ResponseEntity<CocinaResponse> agregarPresencial(
-            @RequestBody PedidoPresencialRequest request) {
-        Cocina cocina = cocinaService.guardarPresencialEnCola(request);
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body(CocinaResponse.de(cocina, posicionEnCola()));
-    }
+  
 
     // Lista toda la cola, en orden de llegada
     @GetMapping

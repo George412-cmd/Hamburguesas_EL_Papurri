@@ -12,7 +12,7 @@ import com.prueba1.api1.model.DetallePedido;
 import com.prueba1.api1.model.EstadoPedido;
 import com.prueba1.api1.model.Pedido;
 import com.prueba1.api1.model.PedidoParaLlevar;
-import com.prueba1.api1.model.PedidoPresencial;
+
 
 public class PedidoResponse {
 
@@ -51,32 +51,30 @@ public class PedidoResponse {
         r.setConfirmadoChef(p.isConfirmadoChef());
         r.setConfirmadoCocinero(p.isConfirmadoCocinero());
         r.setFechaListo(p.getFechaListo());
+        
 
         if (p instanceof PedidoParaLlevar llevar) {
             r.setTipo("PARA_LLEVAR");
             r.setHoraEntrega(llevar.getHoraEntrega());
-        } else if (p instanceof PedidoPresencial presencial) {
-            r.setTipo("PRESENCIAL");
-            r.setIdentificadorFisico(presencial.getIdentificadorFisico());
-        }
+        } 
 
         if (p.getPago() != null) {
             r.setPago(PagoResponse.de(p.getPago()));
         }
 
-        r.setDetallePedidos(p.getDetalles().stream()
-                .map(DetallePedidoResponse::de)
-                .toList());
+       r.setDetallePedidos(p.getDetallesActivos().stream()
+        .map(DetallePedidoResponse::de)
+        .toList());
 
         // lista plana para el front: un renglón por cada unidad pedida
-        List<ProductoPedidoResponse> lista = new ArrayList<>();
-        for (DetallePedido d : p.getDetalles()) {
-            String nombre = d.getProducto().getNombre();
-            for (int i = 0; i < d.getCantidad(); i++) {
-                lista.add(new ProductoPedidoResponse(nombre, d.getPrecioUnitario(), imagenDe(nombre)));
-            }
-        }
-        r.setProductos(lista);
+       List<ProductoPedidoResponse> lista = new ArrayList<>();
+for (DetallePedido d : p.getDetallesActivos()) {
+    String nombre = d.getProducto().getNombre();
+    for (int i = 0; i < d.getCantidad(); i++) {
+        lista.add(new ProductoPedidoResponse(nombre, d.getPrecioUnitario(), imagenDe(nombre)));
+    }
+}
+r.setProductos(lista);
         return r;
     }
 
@@ -105,6 +103,8 @@ public class PedidoResponse {
         public BigDecimal getPrecio() { return precio; }
         public String getImagen() { return imagen; }
     }
+    
+    
 
     // getters y setters
     public long getId() { return id; }

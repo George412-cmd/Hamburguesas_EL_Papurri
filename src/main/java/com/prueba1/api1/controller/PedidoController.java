@@ -9,6 +9,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import com.prueba1.api1.model.Cocina;
+import com.prueba1.api1.model.DetallePedido;
 import com.prueba1.api1.model.EstadoPedido;
 import com.prueba1.api1.request.CobroRequest;
 import com.prueba1.api1.request.PedidoFormularioRequest;
@@ -41,6 +42,15 @@ public class PedidoController {
         Cocina cocina = cocinaService.guardarDesdeFormulario(request);
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(PedidoResponse.de(cocina.getPedido()));
+    }
+
+    // ---------- modificar ----------
+
+    // Edita el pedido en su lugar (mismo id, sigue en la cola de cocina)
+    @PutMapping("/{id}")
+    public ResponseEntity<PedidoResponse> modificar(@PathVariable Long id,
+                                                    @RequestBody PedidoFormularioRequest request) {
+        return ResponseEntity.ok(PedidoResponse.de(pedidoService.modificarDesdeFormulario(id, request)));
     }
 
     // ---------- consultar ----------
@@ -102,9 +112,8 @@ public class PedidoController {
         return ResponseEntity.ok(PedidoResponse.de(pagoService.cobrar(id, request)));
     }
 
-    // "Eliminar" y "Editar" del front: se cancela (queda en la BD como soft-delete,
-    // no se borra fisicamente) y sale de la cola. No hay pantalla que liste los
-    // cancelados: no aparecen en llegantes/listos/historial, solo quedan guardados.
+    // "Eliminar" del front: se cancela (queda en la BD con estado Cancelado, no se borra
+    // fisicamente) y sale de la cola. Ya NO se usa para editar: editar es el PUT /{id}.
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> eliminar(@PathVariable Long id) {
         pedidoService.cancelar(id);

@@ -4,33 +4,33 @@ let pedidos = [];
 
 function detalleDe(productos) {
 
-  const cuenta = {};
-  for (const producto of productos) {
-    cuenta[producto.nombre] = (cuenta[producto.nombre] || 0) + 1;
-  }
+    const cuenta = {};
+    for (const producto of productos) {
+        cuenta[producto.nombre] = (cuenta[producto.nombre] || 0) + 1;
+    }
 
-  const partes = [];
-  for (const nombre in cuenta) {
-    partes.push(cuenta[nombre] + " " + nombre);
-  }
+    const partes = [];
+    for (const nombre in cuenta) {
+        partes.push(cuenta[nombre] + " " + nombre);
+    }
 
-  return partes.join(" &middot; ");
+    return partes.join(" &middot; ");
 }
 
 function hacerPedidos() {
 
-  let html = "";
+    let html = "";
 
-  const enOrdenDeLlegada = [...pedidos].reverse();
+    const enOrdenDeLlegada = [...pedidos].reverse();
 
-  enOrdenDeLlegada.forEach(function (pedido, indice) {
+    enOrdenDeLlegada.forEach(function(pedido, indice) {
 
-    const posicion = indice + 1;
+        const posicion = indice + 1;
 
-    const marcaParrilla = pedido.confirmadoChef     ? "checked" : "";
-    const marcaCocina   = pedido.confirmadoCocinero ? "checked" : "";
+        const marcaParrilla = pedido.confirmadoChef ? "checked" : "";
+        const marcaCocina = pedido.confirmadoCocinero ? "checked" : "";
 
-    html += `
+        html += `
       <li>
         <article class="pedido">
           <div class="pedido__orden">
@@ -65,82 +65,81 @@ function hacerPedidos() {
         </article>
       </li>
     `;
-  });
+    });
 
-  if (pedidos.length === 0) {
-    html = `<li class="pedidos__vacio">No hay pedidos en la cola.</li>`;
-  }
+    if (pedidos.length === 0) {
+        html = `<li class="pedidos__vacio">No hay pedidos en la cola.</li>`;
+    }
 
-  document.querySelector(".pedidos").innerHTML = html;
+    document.querySelector(".pedidos").innerHTML = html;
 }
 
 async function cargarPedidos() {
-  const respuesta = await fetch("/api/pedidos?estado=EnEspera");
-  pedidos = await respuesta.json();
-  hacerPedidos();
+    const respuesta = await fetch("/api/pedidos?estado=EnEspera");
+    pedidos = await respuesta.json();
+    hacerPedidos();
 }
 
-document.querySelector(".pedidos").addEventListener("click", async function (evento) {
+document.querySelector(".pedidos").addEventListener("click", async function(evento) {
 
-  const boton = evento.target.closest(".boton--eliminar");
-  if (!boton) return;
+    const boton = evento.target.closest(".boton--eliminar");
+    if (!boton) return;
 
-  const id     = Number(boton.dataset.id);
-  const pedido = pedidos.find(p => p.id === id);
+    const id = Number(boton.dataset.id);
+    const pedido = pedidos.find(p => p.id === id);
 
-  if (!confirm("Eliminar el pedido de " + pedido.nombreCliente + "?")) return;
+    if (!confirm("Eliminar el pedido de " + pedido.nombreCliente + "?")) return;
 
-  await fetch("/api/pedidos/" + id, { method: "DELETE" });
+    await fetch("/api/pedidos/" + id, { method: "DELETE" });
 
-  pedidos = pedidos.filter(p => p.id !== id);
-  hacerPedidos();
-});
-
-document.querySelector(".pedidos").addEventListener("change", async function (evento) {
-
-  const casilla = evento.target.closest('input[type="checkbox"]');
-  if (!casilla) return;
-
-  const id     = Number(casilla.dataset.id);
-  const pedido = pedidos.find(p => p.id === id);
-
-  const endpoint = casilla.dataset.tipo === "parrilla" ? "confirmar-chef" : "confirmar-cocinero";
-  await fetch("/api/pedidos/" + id + "/" + endpoint, { method: "PATCH" });
-
-  if (casilla.dataset.tipo === "parrilla") {
-    pedido.confirmadoChef = casilla.checked;
-  } else {
-    pedido.confirmadoCocinero = casilla.checked;
-  }
-
-  if (pedido.confirmadoChef && pedido.confirmadoCocinero) {
-    console.log("Pedido " + pedido.id + " listo: pasa a listos.html");
     pedidos = pedidos.filter(p => p.id !== id);
     hacerPedidos();
-  }
 });
 
-document.querySelector(".pedidos").addEventListener("click", async function (evento) {
+document.querySelector(".pedidos").addEventListener("change", async function(evento) {
 
-  const boton = evento.target.closest(".boton--editar");
-  if (!boton) return;
+    const casilla = evento.target.closest('input[type="checkbox"]');
+    if (!casilla) return;
 
-  evento.preventDefault();
+    const id = Number(casilla.dataset.id);
+    const pedido = pedidos.find(p => p.id === id);
 
-  const id     = Number(boton.dataset.id);
-  const pedido = pedidos.find(p => p.id === id);
+    const endpoint = casilla.dataset.tipo === "parrilla" ? "confirmar-chef" : "confirmar-cocinero";
+    await fetch("/api/pedidos/" + id + "/" + endpoint, { method: "PATCH" });
 
-  sessionStorage.setItem("carrito", JSON.stringify(pedido.productos));
+    if (casilla.dataset.tipo === "parrilla") {
+        pedido.confirmadoChef = casilla.checked;
+    } else {
+        pedido.confirmadoCocinero = casilla.checked;
+    }
 
-  sessionStorage.setItem("pedidoEditando", JSON.stringify({
-    nombreCliente: pedido.nombreCliente,
-    telefono:      pedido.telefonoCliente
-  }));
+    if (pedido.confirmadoChef && pedido.confirmadoCocinero) {
+        console.log("Pedido " + pedido.id + " listo: pasa a listos.html");
+        pedidos = pedidos.filter(p => p.id !== id);
+        hacerPedidos();
+    }
+});
 
+// EDITAR: ya no borra nada. Guarda el id y manda al formulario en modo edición
+document.querySelector(".pedidos").addEventListener("click", function(evento) {
 
-  await fetch("/api/pedidos/" + id, { method: "DELETE" });
+    const boton = evento.target.closest(".boton--editar");
+    if (!boton) return;
 
-  window.location.href = boton.href;
+    evento.preventDefault();
+
+    const id = Number(boton.dataset.id);
+    const pedido = pedidos.find(p => p.id === id);
+
+    sessionStorage.setItem("carrito", JSON.stringify(pedido.productos));
+
+    sessionStorage.setItem("pedidoEditando", JSON.stringify({
+        id: pedido.id,
+        nombreCliente: pedido.nombreCliente,
+        telefono: pedido.telefonoCliente
+    }));
+
+    window.location.href = boton.href;
 });
 
 cargarPedidos();

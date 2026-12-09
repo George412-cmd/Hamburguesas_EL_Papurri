@@ -3,8 +3,12 @@ package com.prueba1.api1.service;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import org.springframework.http.HttpStatus;
@@ -16,12 +20,12 @@ import com.prueba1.api1.model.DetallePedido;
 import com.prueba1.api1.model.EstadoPedido;
 import com.prueba1.api1.model.Pedido;
 import com.prueba1.api1.model.PedidoParaLlevar;
-import com.prueba1.api1.model.PedidoPresencial;
 import com.prueba1.api1.model.Productos;
 import com.prueba1.api1.repository.CocinaRepository;
 import com.prueba1.api1.repository.PedidoRepository;
 import com.prueba1.api1.repository.ProductosRepository;
 import com.prueba1.api1.request.DetallePedidoRequest;
+import com.prueba1.api1.request.PedidoFormularioRequest;
 import com.prueba1.api1.request.PedidoParaLlevarRequest;
 import com.prueba1.api1.request.PedidoPresencialRequest;
 
@@ -70,27 +74,7 @@ public class PedidoService {
                 req.getTelefonoCliente(), req.getExtras(), req.getDetalles());
     }
 
-    @Transactional
-    public Pedido crearPresencial(PedidoPresencialRequest req) {
-        if (req == null) {
-            throw badRequest("El pedido es obligatorio");
-        }
-        validarComunes(req.getNombreLugar(), req.getNombreCliente(), req.getExtras(), req.getDetalles());
 
-        if (req.getIdentificadorfisico() == null || req.getIdentificadorfisico().isBlank()) {
-            throw badRequest("El número de mesa es obligatorio en pedidos presenciales");
-        }
-        // el teléfono es opcional en presencial, pero si lo mandan se valida
-        if (req.getTelefonoCliente() != null && !req.getTelefonoCliente().isBlank()) {
-            validarTelefono(req.getTelefonoCliente());
-        }
-
-        PedidoPresencial pedido = new PedidoPresencial();
-        pedido.setIdentificadorFisico(req.getIdentificadorfisico().trim());
-
-        return armarYGuardar(pedido, req.getNombreLugar(), req.getNombreCliente(),
-                req.getTelefonoCliente(), req.getExtras(), req.getDetalles());
-    }
 
     // llena los datos comunes, calcula totales con los precios de la base y guarda
     private Pedido armarYGuardar(Pedido pedido, String nombreLugar, String nombreCliente,
@@ -128,6 +112,112 @@ public class PedidoService {
         return pedidoRepository.save(pedido);
     }
 
+    // ---------- modificar ----------
+
+    // convierte el carrito del formulario (una fila por clic) en renglones con cantidad
+    public List<DetallePedidoRequest> carritoADetalles(PedidoFormularioRequest req) {
+        if (req == null || req.getProductos() == null || req.getProductos().isEmpty()) {
+            throw badRequest("El carrito está vacío");
+        }
+
+        Map<Long, Integer> cantidades = new LinkedHashMap<>();
+        for (PedidoFormularioRequest.ProductoCarrito item : req.getProductos()) {
+            if (item == null || item.getNombre() == null || item.getNombre().isBlank()) {
+                throw badRequest("Hay un producto sin nombre");
+            }
+            String nombre = item.getNombre().trim();
+            Productos producto = productosRepository.findByNombreIgnoreCase(nombre)
+                    .orElseThrow(() -> new ResponseStatusException(
+                            HttpStatus.NOT_FOUND, "Producto no encontrado: " + nombre));
+            cantidades.merge(producto.getId(), 1, Integer::sum);
+        }
+
+        List<DetallePedidoRequest> detalles = new ArrayList<>();
+        cantidades.forEach((productoId, cantidad) -> {
+            DetallePedidoRequest d = new DetallePedidoRequest();
+            d.setProductoId(productoId);
+            d.setCantidad(cantidad);
+            detalles.add(d);
+        });
+        return detalles;
+    }
+
+    // edita el pedido en su lugar: mismo id, sigue en la cola de cocina
+    @Transactional
+    public Pedido modificarDesdeFormulario(Long id, PedidoFormularioRequest req) {
+        if (req == null) {
+            throw badRequest("El pedido es obligatorio");
+        }
+        Pedido pedido = obtenerPorId(id);
+
+        if (pedido.getEstadoPedido() != EstadoPedido.EnEspera) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Solo se puede modificar un pedido en espera");
+        }
+
+        List<DetallePedidoRequest> detalles = carritoADetalles(req);
+
+        // el lugar y los extras no vienen en el formulario: se conservan los actuales
+        validarComunes(pedido.getNombreLugar(), req.getNombreCliente(), pedido.getExtras(), detalles);
+        if (req.getTelefonoCliente() != null && !req.getTelefonoCliente().isBlank()) {
+            validarTelefono(req.getTelefonoCliente());
+        }
+
+        pedido.setNombreCliente(req.getNombreCliente().trim());
+        pedido.setTelefonoCliente(req.getTelefonoCliente() == null || req.getTelefonoCliente().isBlank()
+                ? null : req.getTelefonoCliente().trim());
+
+        // renglones activos actuales, por id de producto
+        Map<Long, DetallePedido> activos = new HashMap<>();
+        for (DetallePedido d : pedido.getDetalles()) {
+            if (d.isActivo()) {
+                activos.put(d.getProducto().getId(), d);
+            }
+        }
+
+        Set<Long> enviados = new HashSet<>();
+        for (DetallePedidoRequest item : detalles) {
+            Long productoId = item.getProductoId();
+            enviados.add(productoId);
+            DetallePedido existente = activos.get(productoId);
+
+            if (existente == null) {
+                // producto nuevo en el pedido: precio actual de la base
+                Productos producto = productosRepository.findById(productoId)
+                        .orElseThrow(() -> new ResponseStatusException(
+                                HttpStatus.NOT_FOUND, "Producto no encontrado con id " + productoId));
+                BigDecimal precio = producto.getPrecio();
+                pedido.getDetalles().add(new DetallePedido(item.getCantidad(), precio,
+                        precio.multiply(BigDecimal.valueOf(item.getCantidad())), pedido, producto));
+            } else if (existente.getCantidad() != item.getCantidad()) {
+                // misma línea, otra cantidad: se conserva el precio con el que se pidió
+                existente.setCantidad(item.getCantidad());
+                existente.setSubtotal(existente.getPrecioUnitario()
+                        .multiply(BigDecimal.valueOf(item.getCantidad())));
+            }
+        }
+
+        // los que ya no vienen se marcan como cancelados (no se borran)
+        activos.forEach((productoId, detalle) -> {
+            if (!enviados.contains(productoId)) {
+                detalle.cancelar();
+            }
+        });
+
+        // recalcula totales solo con los renglones activos
+        BigDecimal subtotal = pedido.getDetallesActivos().stream()
+                .map(DetallePedido::getSubtotal)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        pedido.setSubtotal(subtotal);
+        pedido.setTotal(subtotal.add(pedido.getExtras()));
+
+        // al cambiar el pedido, chef y cocinero tienen que volver a confirmarlo
+        pedido.setConfirmadoChef(false);
+        pedido.setConfirmadoCocinero(false);
+
+        return pedidoRepository.save(pedido);
+    }
+
     // ---------- consultar ----------
 
     @Transactional(readOnly = true)
@@ -159,12 +249,12 @@ public class PedidoService {
 
     @Transactional(readOnly = true)
     public List<Pedido> listarPendientesDeChef() {
-        return pedidoRepository.findByConfirmadoChefFalse();
+        return pedidoRepository.findByConfirmadoChefFalseAndEstadoPedido(EstadoPedido.EnEspera);
     }
 
     // ---------- cambios de estado ----------
 
-    // NUEVO: alterna la confirmación (el checkbox marca y desmarca)
+    // alterna la confirmación (el checkbox marca y desmarca)
     @Transactional
     public Pedido confirmarChef(Long id) {
         Pedido pedido = obtenerPorId(id);
@@ -173,7 +263,6 @@ public class PedidoService {
         return cerrarSiEstaCompleto(pedido);
     }
 
-    // NUEVO
     @Transactional
     public Pedido confirmarCocinero(Long id) {
         Pedido pedido = obtenerPorId(id);
@@ -190,6 +279,7 @@ public class PedidoService {
         return pedidoRepository.save(pedido);
     }
 
+    // cancelar de verdad (soft-delete): el pedido se queda en la base con estado Cancelado
     @Transactional
     public Pedido cancelar(Long id) {
         Pedido pedido = obtenerPorId(id);
@@ -202,7 +292,6 @@ public class PedidoService {
 
     // ---------- validaciones privadas ----------
 
-    // NUEVO
     private void validarEnEspera(Pedido pedido) {
         if (pedido.getEstadoPedido() != EstadoPedido.EnEspera) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
@@ -210,7 +299,7 @@ public class PedidoService {
         }
     }
 
-    // NUEVO: cuando chef y cocinero ya confirmaron, el pedido pasa solo a Listo y sale de la cola
+    // cuando chef y cocinero ya confirmaron, el pedido pasa solo a Listo y sale de la cola
     private Pedido cerrarSiEstaCompleto(Pedido pedido) {
         if (pedido.isConfirmadoChef() && pedido.isConfirmadoCocinero()) {
             pedido.setEstadoPedido(EstadoPedido.Listo);
@@ -251,8 +340,8 @@ public class PedidoService {
     }
 
     private void validarTelefono(String telefono) {
-        if (!telefono.trim().matches("\\d{1,20}")) {
-            throw badRequest("El teléfono debe tener máximo 20 dígitos");
+        if (!telefono.trim().matches("\\d{1,10}")) {
+            throw badRequest("El teléfono debe tener máximo 10 dígitos");
         }
     }
 
