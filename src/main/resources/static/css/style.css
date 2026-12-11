@@ -17,7 +17,9 @@
 body {
   font-family: system-ui, sans-serif;
   background-color: var(--fondo2);
+
 }
+
 
 
 
@@ -34,6 +36,7 @@ body {
   padding: 1rem;
   text-shadow: 0 3px 5px rgba(0, 0, 0, 0.45);
   border-radius: 100px;
+  /* Definimos tipo de letra del Titulo/encabezado, su color y que estara en un recuadro, al fondo del recuadro tambien se le establece un color junto con su grosor y largo, tambien el espacio entre texto y recuadro. Por ultimo se le hace un sombreado al recuadro y se arregla que sus esquinas sean redondas*/
 }
   ul {
     list-style: none;
@@ -48,7 +51,7 @@ body {
   margin-top: 5px;
   justify-content: flex-end;
   align-items: center;
-
+     /* Se hace un recuadro, el cual sera modificado, grosor, alto y color, dentro de este recuadro estra un texto que estara una lista de opciones */
 }
 
 .nav__link{
@@ -61,11 +64,13 @@ body {
   padding: 5px;
   border: 1px solid var(--azul);
   border-radius: 100px;
+  /* El  tipo de letra del texto/link, estra en otro recuadro/boton, sera editado de sus esquinas para que sean redondas, tambien su color y delineado, de igual forma se edita el espacio entre recuadro y recuadro, y recuadro y texto, como los textos mostraban como un link a la pagina correspondiente, estaba deliniado entonces se le quito cualquier diseño para que se vea estetico*/
 }
 
 .nav__link:hover {
   background-color: var(--amarillo);
   color: var(--azul);
+  /* se indica lo que pasara cuando el cursor pase encima de ese boton, aqui cambia el color de fondo y letra*/
 }
 
 .pagina__titulo{
@@ -74,12 +79,14 @@ body {
   margin-top: 5px;
   border: 5px solid var(--amarillo);
   text-align: center;
+  /* Se indica el tipo de letra, al fondo habra un recuadro,se indica el grosor  altura, color de fondo y del borde, de igual forma el grosor de este. Por ultimo se indica que el texto debe de acomodarse al centro*/
 }
 .registro {
   display: grid;
   grid-template-columns: 15% 1fr;
   border-bottom:5px solid var(--amarillo);
   min-height: 400px
+  /* */
 }
 .secciones{
   min-height: 1100px;
