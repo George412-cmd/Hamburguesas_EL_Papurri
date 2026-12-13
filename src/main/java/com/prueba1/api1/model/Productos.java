@@ -60,5 +60,11 @@ public String getCategoria() {
     public void setPrecio(BigDecimal precio) {
         this.precio = precio;
     }
+    public String getCategoria() {
+        return categoria;
+    }
+    public void setCategoria(String categoria) {
+        this.categoria = categoria;
+    }
     
 }
